@@ -83,7 +83,7 @@ class EzidiKeyboardService : InputMethodService() {
             LayoutMode.NUM -> {
                 addRow(listOf("1","2","3","4","5","6","7","8","9","0"), 1f, scaled(50))
                 addRow(listOf("@","#","$","%","&","-","+","(",")","/"), 1f, scaled(50))
-                addRow(listOf("*","\\"","'",":",";","!","?","⌫"), 1f, scaled(50))
+                addRow(listOf("*","\\","'",":",";","!","?","⌫"), 1f, scaled(50))
             }
             LayoutMode.EMOJI -> {
                 addRow(listOf("😀","😁","😂","🤣","😊","😍","🥰","😘"), 1f, scaled(50))
