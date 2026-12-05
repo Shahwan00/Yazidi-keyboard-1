@@ -37,8 +37,15 @@ class EzidiKeyboardService : InputMethodService() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(dp(3), dp(5), dp(3), dp(5))
+            // Keep the bottom control row above Android's navigation bar.
+            setOnApplyWindowInsetsListener { view, insets ->
+                val bottomInset = insets.systemWindowInsetBottom
+                view.setPadding(dp(3), dp(5), dp(3), dp(5) + bottomInset)
+                insets
+            }
         }
         loadPreferences()
+        window?.navigationBarColor = backgroundColor
         render()
         return root
     }
