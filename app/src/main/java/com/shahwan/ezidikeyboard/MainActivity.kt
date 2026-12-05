@@ -68,13 +68,16 @@ class MainActivity : Activity() {
         colorChoices(content, "key_color", listOf(
             "Pink" to Color.rgb(255, 202, 220), "Blue" to Color.rgb(190, 220, 255),
             "Purple" to Color.rgb(220, 195, 245), "Green" to Color.rgb(195, 235, 210),
-            "White" to Color.WHITE, "Black" to Color.rgb(55, 55, 60)
+            "White" to Color.WHITE, "Black" to Color.rgb(55, 55, 60),
+            "Lavender" to Color.rgb(232, 220, 255), "Mint" to Color.rgb(190, 245, 225),
+            "Peach" to Color.rgb(255, 220, 190), "Yellow" to Color.rgb(255, 240, 170)
         ))
         section(content, "Keyboard background")
         colorChoices(content, "background_color", listOf(
             "Pink" to Color.rgb(239, 133, 171), "Light blue" to Color.rgb(135, 180, 225),
             "Purple" to Color.rgb(155, 125, 190), "Dark" to Color.rgb(40, 35, 45),
-            "White" to Color.rgb(245, 245, 245)
+            "White" to Color.rgb(245, 245, 245), "Black" to Color.rgb(20, 20, 24),
+            "Rose" to Color.rgb(225, 105, 150), "Mint" to Color.rgb(115, 185, 160)
         ))
         section(content, "Letter color")
         colorChoices(content, "text_color", listOf(
@@ -85,6 +88,8 @@ class MainActivity : Activity() {
         addSlider(content, "Letter size", "key_text_size", 12, 30, 18, "sp")
         addSlider(content, "Key height", "key_height", 40, 72, 52, "dp")
         addSlider(content, "Keyboard size", "keyboard_scale", 75, 120, 100, "%")
+        addSlider(content, "Key corner roundness", "key_radius", 0, 28, 8, "dp")
+        addSlider(content, "Space between keys", "key_spacing", 0, 8, 2, "dp")
 
         content.addView(actionButton("Restore default settings") {
             prefs.edit().clear().apply()
