@@ -11,6 +11,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
 
 /** Ezidi Keyboard — customizable Ezidi Unicode keyboard. */
 class EzidiKeyboardService : InputMethodService() {
@@ -28,6 +29,8 @@ class EzidiKeyboardService : InputMethodService() {
     private var keyboardScale = 100
     private var keyRadius = 8
     private var keySpacing = 2
+
+    private data class EzKey(val main: String, val variants: List<String> = emptyList())
 
     override fun onCreateInputView(): View {
         root = LinearLayout(this).apply {
@@ -70,10 +73,28 @@ class EzidiKeyboardService : InputMethodService() {
 
         when (mode) {
             LayoutMode.EZ -> {
-                addRow(listOf("𐺀","𐺁","𐺄","𐺆","𐺉","𐺊","𐺋","𐺌","𐺍","𐺏"), 1f, scaled(keyHeight))
-                addRow(listOf("𐺑","𐺒","𐺓","𐺔","𐺕","𐺗","𐺘","𐺙","𐺜","𐺝","𐺟"), 1f, scaled(keyHeight))
-                addRow(listOf("𐺠","𐺡","𐺢","𐺣","𐺤","𐺥","𐺦","𐺧","𐺨","𐺩","𐺰"), 1f, scaled(keyHeight))
-                addRow(listOf("𐺂","𐺃","𐺇","𐺈","𐺎","𐺐","𐺛","𐺞","𐺱"), 1f, scaled(keyHeight - 4))
+                // Three compact letter rows. Small labels show related Ezidi letters;
+                // long-press a key to type its first alternate character.
+                addEzRow(listOf(
+                    EzKey("𐺀"), EzKey("𐺁", listOf("𐺂", "𐺃")),
+                    EzKey("𐺄"), EzKey("𐺆", listOf("𐺇", "𐺈")),
+                    EzKey("𐺉"), EzKey("𐺊"), EzKey("𐺋"),
+                    EzKey("𐺌"), EzKey("𐺍", listOf("𐺎")),
+                    EzKey("𐺏", listOf("𐺐"))
+                ), scaled(keyHeight))
+                addEzRow(listOf(
+                    EzKey("𐺑"), EzKey("𐺒"), EzKey("𐺓"),
+                    EzKey("𐺕"), EzKey("𐺗"), EzKey("𐺘"),
+                    EzKey("𐺙", listOf("𐺛")), EzKey("𐺜"),
+                    EzKey("𐺝"), EzKey("𐺟", listOf("𐺞")),
+                    EzKey("𐺠")
+                ), scaled(keyHeight))
+                addEzRow(listOf(
+                    EzKey("𐺡"), EzKey("𐺢"), EzKey("𐺣"),
+                    EzKey("𐺤"), EzKey("𐺥"), EzKey("𐺦"),
+                    EzKey("𐺧"), EzKey("𐺨", listOf("𐺌")),
+                    EzKey("𐺩"), EzKey("𐺰"), EzKey("𐺱")
+                ), scaled(keyHeight))
             }
             LayoutMode.AR -> {
                 addRow(listOf("ض","ص","ث","ق","ف","غ","ع","ه","خ","ح","ج"), 1f, scaled(50))
@@ -97,6 +118,75 @@ class EzidiKeyboardService : InputMethodService() {
             }
         }
         addBottomControls()
+    }
+
+    private fun addEzRow(keys: List<EzKey>, heightDp: Int) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        keys.forEach { key ->
+            val tile = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                isClickable = true
+                isFocusable = true
+                setPadding(dp(1), dp(1), dp(1), dp(1))
+                background = GradientDrawable().apply {
+                    setColor(keyColor)
+                    cornerRadius = dp(keyRadius).toFloat()
+                    setStroke(dp(1), adjustColor(keyColor, 0.88f))
+                }
+                layoutParams = LinearLayout.LayoutParams(0, dp(heightDp), 1f).apply {
+                    setMargins(dp(keySpacing), dp(keySpacing), dp(keySpacing), dp(keySpacing))
+                }
+            }
+
+            val alternate = TextView(this).apply {
+                text = key.variants.joinToString("  ")
+                textSize = (keyTextSize * 0.48f).coerceAtLeast(8f)
+                setTextColor(adjustColor(textColor, 0.82f))
+                gravity = Gravity.CENTER
+                maxLines = 1
+                includeFontPadding = false
+                visibility = if (key.variants.isEmpty()) View.INVISIBLE else View.VISIBLE
+            }
+            val main = TextView(this).apply {
+                text = key.main
+                textSize = keyTextSize * (keyboardScale / 100f)
+                setTextColor(textColor)
+                typeface = Typeface.DEFAULT
+                gravity = Gravity.CENTER
+                includeFontPadding = false
+                maxLines = 1
+            }
+            tile.addView(alternate, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 0.7f
+            ))
+            tile.addView(main, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.3f
+            ))
+            tile.setOnClickListener {
+                it.playSoundEffect(android.view.SoundEffectConstants.CLICK)
+                currentInputConnection?.commitText(key.main, 1)
+            }
+            tile.setOnLongClickListener {
+                if (key.variants.isNotEmpty()) {
+                    currentInputConnection?.commitText(key.variants.first(), 1)
+                    it.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+                    true
+                } else false
+            }
+            alternate.setOnClickListener {
+                if (key.variants.size > 1) {
+                    currentInputConnection?.commitText(key.variants.last(), 1)
+                } else if (key.variants.size == 1) {
+                    currentInputConnection?.commitText(key.variants.first(), 1)
+                }
+            }
+            row.addView(tile)
+        }
+        root.addView(row)
     }
 
     private fun addRow(tokens: List<String>, weight: Float, heightDp: Int) {
