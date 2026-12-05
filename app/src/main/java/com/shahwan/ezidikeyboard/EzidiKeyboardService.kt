@@ -2,6 +2,7 @@ package com.shahwan.ezidikeyboard
 
 import android.inputmethodservice.InputMethodService
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.graphics.Typeface
 import android.content.res.Configuration
 import android.view.Gravity
@@ -25,6 +26,8 @@ class EzidiKeyboardService : InputMethodService() {
     private var keyTextSize = 18f
     private var keyHeight = 52
     private var keyboardScale = 100
+    private var keyRadius = 8
+    private var keySpacing = 2
 
     override fun onCreateInputView(): View {
         root = LinearLayout(this).apply {
@@ -45,6 +48,8 @@ class EzidiKeyboardService : InputMethodService() {
         keyTextSize = prefs.getInt("key_text_size", 18).toFloat()
         keyHeight = prefs.getInt("key_height", 52)
         keyboardScale = prefs.getInt("keyboard_scale", 100)
+        keyRadius = prefs.getInt("key_radius", 8)
+        keySpacing = prefs.getInt("key_spacing", 2)
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
@@ -126,16 +131,20 @@ class EzidiKeyboardService : InputMethodService() {
                 "SPACE" -> (keyTextSize - 4f).coerceAtLeast(10f)
                 "🌐", "😊" -> keyTextSize + 3f
                 else -> keyTextSize
-            }
+            } * (keyboardScale / 100f)
             typeface = Typeface.DEFAULT
             isAllCaps = false
             minHeight = dp(heightDp)
             minimumHeight = dp(heightDp)
             setPadding(dp(1), 0, dp(1), 0)
             setTextColor(textColor)
-            setBackgroundTintList(android.content.res.ColorStateList.valueOf(keyColor))
+            background = GradientDrawable().apply {
+                setColor(keyColor)
+                cornerRadius = dp(keyRadius).toFloat()
+                setStroke(dp(1), adjustColor(keyColor, 0.88f))
+            }
             layoutParams = LinearLayout.LayoutParams(0, dp(heightDp), weight).apply {
-                setMargins(dp(2), dp(2), dp(2), dp(2))
+                setMargins(dp(keySpacing), dp(keySpacing), dp(keySpacing), dp(keySpacing))
             }
             setOnClickListener {
                 it.playSoundEffect(android.view.SoundEffectConstants.CLICK)
@@ -189,6 +198,12 @@ class EzidiKeyboardService : InputMethodService() {
             ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
         }
     }
+
+    private fun adjustColor(color: Int, factor: Float): Int = Color.rgb(
+        (Color.red(color) * factor).toInt().coerceIn(0, 255),
+        (Color.green(color) * factor).toInt().coerceIn(0, 255),
+        (Color.blue(color) * factor).toInt().coerceIn(0, 255)
+    )
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
