@@ -78,8 +78,8 @@ class EzidiKeyboardService : InputMethodService() {
                 addEzRow(listOf(
                     EzKey("𐺀"), EzKey("𐺁", listOf("𐺂", "𐺃")),
                     EzKey("𐺄"), EzKey("𐺆", listOf("𐺇", "𐺈")),
-                    EzKey("𐺉"), EzKey("𐺊"), EzKey("𐺋", listOf("𐺌")),
-                    EzKey("𐺍", listOf("𐺎")),
+                    EzKey("𐺉"), EzKey("𐺊"), EzKey("𐺋"),
+                    EzKey("𐺌"), EzKey("𐺍", listOf("𐺎")),
                     EzKey("𐺏", listOf("𐺐"))
                 ), scaled(keyHeight))
                 addEzRow(listOf(
