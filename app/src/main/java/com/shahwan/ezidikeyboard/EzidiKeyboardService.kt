@@ -14,11 +14,8 @@ import android.widget.LinearLayout
 /**
  * Ezidi Keyboard — Shahwan Khalaf
  *
- * Layout follows the supplied phone screenshot: pink keys, a number row,
- * alphabet rows, a dedicated additional-letter row, and a bottom control row.
- * Existing Unicode characters from the project are preserved; extra-letter
- * positions are deliberately left as editable slots until their exact
- * Unicode values/order are confirmed by the author.
+ * Pink mobile keyboard with a number row, Ezidi Unicode letters, a separate
+ * row for additional/variant letters, and bottom language/space controls.
  */
 class EzidiKeyboardService : InputMethodService() {
     private enum class LayoutMode { EZ, AR, EN, NUM, EMOJI }
@@ -54,14 +51,12 @@ class EzidiKeyboardService : InputMethodService() {
 
         when (mode) {
             LayoutMode.EZ -> {
-                addRow(listOf("𐺀","𐺁","𐺂","𐺃","𐺄","𐺅","𐺆","𐺇","𐺈","𐺉"), 1f, 52)
-                addRow(listOf("𐺊","𐺋","𐺌","𐺍","𐺎","𐺏","𐺐","𐺑","𐺒","𐺓","𐺔"), 1f, 52)
-                addRow(listOf("𐺕","𐺖","𐺗","𐺘","𐺙","𐺚","𐺛","𐺜","𐺝","𐺞","𐺟"), 1f, 52)
-                addRow(listOf("𐺠","𐺡","𐺢","𐺣","𐺤","𐺥","𐺦","𐺧","𐺨","𐺩"), 1f, 52)
-                // Dedicated additional-letter row requested by the author.
-                // Replace these placeholders with the exact ordered additional
-                // Ezidi letters/Unicode code points once confirmed.
-                addRow(listOf("𐺰","𐺱","𐺫","𐺬","𐺭"), 1f, 48)
+                // Main Ezidi letters, using the exact Unicode characters supplied.
+                addRow(listOf("𐺀","𐺁","𐺄","𐺆","𐺉","𐺊","𐺋","𐺌","𐺍","𐺏"), 1f, 52)
+                addRow(listOf("𐺑","𐺒","𐺓","𐺔","𐺕","𐺗","𐺘","𐺙","𐺜","𐺝","𐺟"), 1f, 52)
+                addRow(listOf("𐺠","𐺡","𐺢","𐺣","𐺤","𐺥","𐺦","𐺧","𐺨","𐺩","𐺰"), 1f, 52)
+                // Extra letters and alternate forms are kept on their own row.
+                addRow(listOf("𐺂","𐺃","𐺇","𐺈","𐺎","𐺐","𐺛","𐺞","𐺱"), 1f, 48)
             }
             LayoutMode.AR -> {
                 addRow(listOf("ض","ص","ث","ق","ف","غ","ع","ه","خ","ح","ج"), 1f, 50)
@@ -71,12 +66,12 @@ class EzidiKeyboardService : InputMethodService() {
             LayoutMode.EN -> {
                 addRow(listOf("q","w","e","r","t","y","u","i","o","p"), 1f, 50)
                 addRow(listOf("a","s","d","f","g","h","j","k","l"), 1f, 50)
-                addRow(listOf(if (shift) "⇧" else "⇧","z","x","c","v","b","n","m","⌫"), 1f, 50)
+                addRow(listOf("⇧","z","x","c","v","b","n","m","⌫"), 1f, 50)
             }
             LayoutMode.NUM -> {
                 addRow(listOf("1","2","3","4","5","6","7","8","9","0"), 1f, 50)
                 addRow(listOf("@","#","$","%","&","-","+","(",")","/"), 1f, 50)
-                addRow(listOf("*","\"","' ",":",";","!","?","⌫"), 1f, 50)
+                addRow(listOf("*","\"","'",":",";","!","?","⌫"), 1f, 50)
             }
             LayoutMode.EMOJI -> {
                 addRow(listOf("😀","😁","😂","🤣","😊","😍","🥰","😘"), 1f, 50)
