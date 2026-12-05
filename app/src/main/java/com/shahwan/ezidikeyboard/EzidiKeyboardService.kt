@@ -45,7 +45,7 @@ class EzidiKeyboardService : InputMethodService() {
             }
         }
         loadPreferences()
-        window?.navigationBarColor = backgroundColor
+        window?.window?.navigationBarColor = backgroundColor
         render()
         return root
     }
