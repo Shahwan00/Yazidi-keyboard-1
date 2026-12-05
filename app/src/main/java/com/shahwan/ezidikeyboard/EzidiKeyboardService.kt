@@ -3,24 +3,42 @@ package com.shahwan.ezidikeyboard
 import android.inputmethodservice.InputMethodService
 import android.graphics.Color
 import android.graphics.Typeface
-import android.view.View
+import android.content.res.Configuration
 import android.view.Gravity
+import android.view.KeyEvent
+import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.LinearLayout
-import android.content.res.Configuration
-import android.view.KeyEvent
 
+/**
+ * Ezidi Keyboard — Shahwan Khalaf
+ *
+ * Layout follows the supplied phone screenshot: pink keys, a number row,
+ * alphabet rows, a dedicated additional-letter row, and a bottom control row.
+ * Existing Unicode characters from the project are preserved; extra-letter
+ * positions are deliberately left as editable slots until their exact
+ * Unicode values/order are confirmed by the author.
+ */
 class EzidiKeyboardService : InputMethodService() {
-    private var mode = "EZ"
+    private enum class LayoutMode { EZ, AR, EN, NUM, EMOJI }
+
+    private var mode = LayoutMode.EZ
     private var dark = false
+    private var shift = false
     private lateinit var root: LinearLayout
 
+    private val pink = Color.rgb(255, 202, 220)
+    private val pinkDark = Color.rgb(239, 133, 171)
+    private val ink = Color.rgb(28, 20, 25)
+
     override fun onCreateInputView(): View {
-        dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(3, 5, 3, 5)
-            setBackgroundColor(if (dark) Color.rgb(28, 28, 30) else Color.rgb(230, 232, 236))
+            gravity = Gravity.CENTER
+            setPadding(dp(3), dp(5), dp(3), dp(5))
         }
         render()
         return root
@@ -28,104 +46,159 @@ class EzidiKeyboardService : InputMethodService() {
 
     private fun render() {
         root.removeAllViews()
-        root.setBackgroundColor(if (dark) Color.rgb(28, 28, 30) else Color.rgb(230, 232, 236))
+        root.setBackgroundColor(if (dark) Color.rgb(40, 32, 38) else pinkDark)
 
-        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        listOf("EZ", "AR", "EN", "123", "😊", "☼").forEach { label ->
-            header.addView(key(label, weight = 1f) {
-                mode = when (label) {
-                    "EZ" -> "EZ"
-                    "AR" -> "AR"
-                    "EN" -> "EN"
-                    "123" -> "NUM"
-                    "😊" -> "EMOJI"
-                    else -> mode
-                }
-                if (label == "☼") dark = !dark
-                render()
-            })
+        if (mode == LayoutMode.EZ || mode == LayoutMode.AR || mode == LayoutMode.EN) {
+            addRow(listOf("1","2","3","4","5","6","7","8","9","0"), 1.0f, 43)
         }
-        root.addView(header)
 
-        rowsForMode().forEach { row ->
-            val line = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
+        when (mode) {
+            LayoutMode.EZ -> {
+                addRow(listOf("𐺀","𐺁","𐺂","𐺃","𐺄","𐺅","𐺆","𐺇","𐺈","𐺉"), 1f, 52)
+                addRow(listOf("𐺊","𐺋","𐺌","𐺍","𐺎","𐺏","𐺐","𐺑","𐺒","𐺓","𐺔"), 1f, 52)
+                addRow(listOf("𐺕","𐺖","𐺗","𐺘","𐺙","𐺚","𐺛","𐺜","𐺝","𐺞","𐺟"), 1f, 52)
+                addRow(listOf("𐺠","𐺡","𐺢","𐺣","𐺤","𐺥","𐺦","𐺧","𐺨","𐺩"), 1f, 52)
+                // Dedicated additional-letter row requested by the author.
+                // Replace these placeholders with the exact ordered additional
+                // Ezidi letters/Unicode code points once confirmed.
+                addRow(listOf("𐺰","𐺱","𐺫","𐺬","𐺭"), 1f, 48)
             }
-            row.forEach { token ->
-                line.addView(key(token, weight = 1f) { handle(token) })
+            LayoutMode.AR -> {
+                addRow(listOf("ض","ص","ث","ق","ف","غ","ع","ه","خ","ح","ج"), 1f, 50)
+                addRow(listOf("ش","س","ي","ب","ل","ا","ت","ن","م","ك","ط"), 1f, 50)
+                addRow(listOf("ئ","ء","ؤ","ر","لا","ى","ة","و","ز","ظ","د"), 1f, 50)
             }
-            root.addView(line)
+            LayoutMode.EN -> {
+                addRow(listOf("q","w","e","r","t","y","u","i","o","p"), 1f, 50)
+                addRow(listOf("a","s","d","f","g","h","j","k","l"), 1f, 50)
+                addRow(listOf(if (shift) "⇧" else "⇧","z","x","c","v","b","n","m","⌫"), 1f, 50)
+            }
+            LayoutMode.NUM -> {
+                addRow(listOf("1","2","3","4","5","6","7","8","9","0"), 1f, 50)
+                addRow(listOf("@","#","$","%","&","-","+","(",")","/"), 1f, 50)
+                addRow(listOf("*","\"","' ",":",";","!","?","⌫"), 1f, 50)
+            }
+            LayoutMode.EMOJI -> {
+                addRow(listOf("😀","😁","😂","🤣","😊","😍","🥰","😘"), 1f, 50)
+                addRow(listOf("😎","🤔","😭","😡","👍","🙏","❤️","🔥"), 1f, 50)
+                addRow(listOf("🎉","🌹","⚽","🌞","🌙","💙","✨","⌫"), 1f, 50)
+            }
         }
+
+        addBottomControls()
     }
 
-    private fun rowsForMode(): List<List<String>> = when (mode) {
-        "EZ" -> listOf(
-            listOf("𐺀","𐺁","𐺂","𐺃","𐺄","𐺅","𐺆","𐺇","𐺈","𐺉"),
-            listOf("𐺊","𐺋","𐺌","𐺍","𐺎","𐺏","𐺐","𐺑","𐺒"),
-            listOf("𐺓","𐺔","𐺕","𐺖","𐺗","𐺘","𐺙","𐺚","𐺛"),
-            listOf("𐺜","𐺝","𐺞","𐺟","𐺠","𐺡","𐺢","𐺣","𐺤","𐺥","𐺦","𐺧","𐺨","𐺩"),
-            listOf("𐺰","𐺱","𐺫","𐺬","𐺭","SPACE","⌫","↵")
-        )
-        "AR" -> listOf(
-            listOf("ض","ص","ث","ق","ف","غ","ع","ه","خ","ح","ج"),
-            listOf("ش","س","ي","ب","ل","ا","ت","ن","م","ك","ط"),
-            listOf("ئ","ء","ؤ","ر","لا","ى","ة","و","ز","ظ","د"),
-            listOf("SPACE","⌫","↵")
-        )
-        "EN" -> listOf(
-            listOf("q","w","e","r","t","y","u","i","o","p"),
-            listOf("a","s","d","f","g","h","j","k","l"),
-            listOf("z","x","c","v","b","n","m","⌫"),
-            listOf("123","SPACE",".",",","↵")
-        )
-        "NUM" -> listOf(
-            listOf("1","2","3","4","5","6","7","8","9","0"),
-            listOf("@","#","$","%","&","-","+","(",")","/"),
-            listOf("*","\"","'",":",";","!","?","⌫"),
-            listOf("ABC","SPACE",".",",","↵")
-        )
-        else -> listOf(
-            listOf("😀","😁","😂","🤣","😊","😍","🥰","😘"),
-            listOf("😎","🤔","😭","😡","👍","🙏","❤️","🔥"),
-            listOf("🎉","🌹","⚽","🌞","🌙","💙","✨","⌫"),
-            listOf("ABC","SPACE","↵")
-        )
+    private fun addRow(tokens: List<String>, weight: Float, heightDp: Int) {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        tokens.forEach { token ->
+            val w = when (token) {
+                "⌫", "⇧" -> 1.35f
+                else -> weight
+            }
+            row.addView(makeKey(token, w, heightDp) { onKey(token) })
+        }
+        root.addView(row)
     }
 
-    private fun key(label: String, weight: Float, action: () -> Unit): Button =
-        Button(this).apply {
-            text = if (label == "SPACE") " " else label
-            textSize = if (label.codePointCount(0, label.length) > 1) 21f else 17f
+    private fun addBottomControls() {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+        }
+        val controls = listOf(
+            "?123" to 1.25f,
+            "," to 0.65f,
+            "🌐" to 0.8f,
+            "😊" to 0.8f,
+            "SPACE" to 2.4f,
+            "." to 0.65f,
+            "⌫" to 1.0f
+        )
+        controls.forEach { (label, w) ->
+            row.addView(makeKey(label, w, 52) { onKey(label) })
+        }
+        root.addView(row)
+    }
+
+    private fun makeKey(label: String, weight: Float, heightDp: Int, action: () -> Unit): Button {
+        return Button(this).apply {
+            text = when (label) {
+                "SPACE" -> " "
+                else -> label
+            }
+            textSize = when (label) {
+                "SPACE" -> 14f
+                "🌐", "😊" -> 21f
+                else -> 18f
+            }
             typeface = Typeface.DEFAULT
             isAllCaps = false
-            setTextColor(if (dark) Color.WHITE else Color.BLACK)
+            minHeight = dp(heightDp)
+            minimumHeight = dp(heightDp)
+            setPadding(dp(1), 0, dp(1), 0)
+            setTextColor(if (dark) Color.WHITE else ink)
             setBackgroundTintList(android.content.res.ColorStateList.valueOf(
-                if (dark) Color.rgb(65, 65, 70) else Color.WHITE
+                if (dark) Color.rgb(85, 65, 75) else pink
             ))
-            setPadding(0, 0, 0, 0)
-            minHeight = 42
-            layoutParams = LinearLayout.LayoutParams(0, 48, weight).apply {
-                setMargins(2, 2, 2, 2)
+            layoutParams = LinearLayout.LayoutParams(0, dp(heightDp), weight).apply {
+                setMargins(dp(2), dp(2), dp(2), dp(2))
             }
             setOnClickListener {
-                playSoundEffect(android.view.SoundEffectConstants.CLICK)
+                it.playSoundEffect(android.view.SoundEffectConstants.CLICK)
                 action()
             }
         }
+    }
 
-    private fun handle(token: String) {
-        val ic = currentInputConnection ?: return
-        when (token) {
-            "SPACE" -> ic.commitText(" ", 1)
-            "⌫" -> ic.deleteSurroundingText(1, 0)
-            "↵" -> {
-                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
-                ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
+    private fun onKey(key: String) {
+        when (key) {
+            "🌐" -> cycleLanguage()
+            "😊" -> { mode = LayoutMode.EMOJI; render() }
+            "?123" -> { mode = LayoutMode.NUM; render() }
+            "ABC" -> { mode = LayoutMode.EN; render() }
+            "☼" -> { dark = !dark; render() }
+            "⇧" -> { shift = !shift; render() }
+            "SPACE" -> currentInputConnection?.commitText(" ", 1)
+            "⌫" -> deletePreviousCodePoint()
+            "↵" -> sendEnter()
+            else -> {
+                val text = if (mode == LayoutMode.EN && shift) key.uppercase() else key
+                currentInputConnection?.commitText(text, 1)
             }
-            "123" -> { mode = "NUM"; render() }
-            "ABC" -> { mode = "EN"; render() }
-            else -> ic.commitText(token, 1)
         }
     }
+
+    private fun cycleLanguage() {
+        mode = when (mode) {
+            LayoutMode.EZ -> LayoutMode.AR
+            LayoutMode.AR -> LayoutMode.EN
+            LayoutMode.EN, LayoutMode.NUM, LayoutMode.EMOJI -> LayoutMode.EZ
+        }
+        render()
+    }
+
+    private fun deletePreviousCodePoint() {
+        val ic = currentInputConnection ?: return
+        val before = ic.getTextBeforeCursor(4, 0)
+        if (before.isNullOrEmpty()) return
+        val count = Character.charCount(Character.codePointBefore(before, before.length))
+        ic.deleteSurroundingText(count, 0)
+    }
+
+    private fun sendEnter() {
+        val ic = currentInputConnection ?: return
+        val action = currentInputEditorInfo?.imeOptions?.and(EditorInfo.IME_MASK_ACTION)
+        if (action != null && action != EditorInfo.IME_ACTION_NONE &&
+            action != EditorInfo.IME_ACTION_UNSPECIFIED) {
+            ic.performEditorAction(action)
+        } else {
+            ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER))
+            ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
+        }
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
