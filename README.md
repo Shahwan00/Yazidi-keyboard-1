@@ -2,18 +2,21 @@
 
 Android native input method project for Ezidi, Arabic, English, number/symbol and emoji input.
 
-**Developer:** Shahwan Khalaf  
 **Package:** `com.shahwan.ezidikeyboard`
 
+## Project structure
+The Android application module is in `app/`. Kotlin sources, manifest and resources are under `app/src/main/`.
+
 ## Build
-GitHub Actions workflow `Build Ezidi Keyboard APK` builds a debug APK on pushes to `main` or manually via Actions > Run workflow.
+GitHub Actions runs a debug APK build on pushes and pull requests to `main`, or manually from **Actions → Build Ezidi Keyboard APK**. The APK is uploaded as the workflow artifact `ezidi-keyboard-debug-apk`.
+
+The project uses JDK 17, Gradle 8.9, Android Gradle Plugin 8.7.3 and Kotlin 2.0.21.
 
 ## Enable on Android
-Install APK, open app, tap **Open Keyboard Settings**, enable Ezidi Keyboard, then choose it from the keyboard picker.
+Install the debug APK, open the app, tap **Open Keyboard Settings**, enable Ezidi Keyboard, then choose it from the keyboard picker.
 
 ## Notes
-- Layout is an initial implementation; verify Ezidi alphabet ordering and punctuation with a language specialist before release.
-- The system font on the target device must support the Yezidi Unicode characters. You can package a font only after confirming its license.
-- Android system APIs use the `InputMethodService` framework.
-- This is a debug APK workflow. For release builds, configure a private signing keystore through GitHub Actions Secrets.
-- The Android source is authored for this project. Unicode character assignments are part of the Unicode standard.
+- This is an initial implementation. Verify Ezidi alphabet ordering and punctuation with a language specialist before release.
+- The target device must have font support for the Yezidi Unicode characters.
+- Backspace currently deletes one UTF-16 code unit; emoji-aware deletion is a follow-up improvement.
+- This workflow creates a debug APK. Configure a private signing keystore through GitHub Actions Secrets for signed release builds.
