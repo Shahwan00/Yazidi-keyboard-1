@@ -78,8 +78,8 @@ class EzidiKeyboardService : InputMethodService() {
                 addEzRow(listOf(
                     EzKey("𐺀"), EzKey("𐺁", listOf("𐺂", "𐺃")),
                     EzKey("𐺄"), EzKey("𐺆", listOf("𐺇", "𐺈")),
-                    EzKey("𐺉"), EzKey("𐺊"), EzKey("𐺋"),
-                    EzKey("𐺌"), EzKey("𐺍", listOf("𐺎")),
+                    EzKey("𐺉"), EzKey("𐺊"), EzKey("𐺋", listOf("𐺌")),
+                    EzKey("𐺍", listOf("𐺎")),
                     EzKey("𐺏", listOf("𐺐"))
                 ), scaled(keyHeight))
                 addEzRow(listOf(
@@ -92,7 +92,7 @@ class EzidiKeyboardService : InputMethodService() {
                 addEzRow(listOf(
                     EzKey("𐺡"), EzKey("𐺢"), EzKey("𐺣"),
                     EzKey("𐺤"), EzKey("𐺥"), EzKey("𐺦"),
-                    EzKey("𐺧"), EzKey("𐺨", listOf("𐺌")),
+                    EzKey("𐺧"), EzKey("𐺨"),
                     EzKey("𐺩"), EzKey("𐺰"), EzKey("𐺱")
                 ), scaled(keyHeight))
             }
@@ -160,11 +160,11 @@ class EzidiKeyboardService : InputMethodService() {
                 includeFontPadding = false
                 maxLines = 1
             }
-            tile.addView(alternate, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 0.7f
-            ))
             tile.addView(main, LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.3f
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.35f
+            ))
+            tile.addView(alternate, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 0.65f
             ))
             tile.setOnClickListener {
                 it.playSoundEffect(android.view.SoundEffectConstants.CLICK)
